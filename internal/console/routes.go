@@ -1,0 +1,27 @@
+package console
+
+const (
+	routeHealth   = "/health"
+	routeStatus   = "/api/status"
+	routeStart    = "/api/start"
+	routeShutdown = "/api/shutdown"
+	routeSwitch   = "/api/switch"
+	routeMaintain = "/api/maintain"
+	routeTelemetry = "/api/telemetry"
+	routeEvents    = "/api/events"
+	routeAlarms    = "/api/alarms"
+	routeDiagnostics = "/api/diagnostics"
+	routeRamp      = "/api/ops/ramp"
+	routeBackwash  = "/api/ops/backwash"
+	routeFeed      = "/api/ops/feed"
+	routeRecovery  = "/api/ops/recovery"
+	routeFlush     = "/api/ops/flush"
+	routeDosing    = "/api/ops/dosing"
+	routeHydraulics = "/api/ops/hydraulics"
+	routeTankLevel = "/api/ops/tank"
+	routeReport     = "/api/report"
+	routeAudit      = "/api/audit"
+	routeSummary    = "/api/summary"
+	routeSelfTest   = "/api/selftest"
+	routeVersion    = "/api/version"
+)
