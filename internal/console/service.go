@@ -81,10 +81,15 @@ func (p *Plant) Start() error {
 	p.intakePump.Start()
 	p.feed.StartFeed()
 	_ = p.doser.Start(p.feed)
-	if err := p.hpPump.Ramp(p.membrane, 60); err != nil {
+	// Open the concentrate (brine) path and confirm it is clear before any
+	// pressure is applied, so the membrane vessel never dead-heads against a
+	// blocked outlet. If the valve cannot confirm open, RampPressure aborts
+	// this ramp with ErrValveNotOpen and no pressure is applied.
+	if err := p.hpPump.RampPressure(p.valve, 60); err != nil {
 		return err
 	}
-	if err := p.hpPump.RampPressure(p.valve, 60); err != nil {
+	// Only after the brine path is confirmed open do we build membrane pressure.
+	if err := p.hpPump.Ramp(p.membrane, 60); err != nil {
 		return err
 	}
 	p.state = ns.StateRunning
