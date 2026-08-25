@@ -24,5 +24,12 @@ func (p *Pump) Ramp(m *ro.Membrane, target float64) error {
 	if m.Cracked {
 		return errors.New("membrane cracked during pressure ramp")
 	}
+	// The pressure ramp is the high-pressure pump's run transition: the
+	// pump is now actively pressurizing the membrane. Mark it running so
+	// the shutdown flush reads a live pump state instead of "already
+	// stopped", which would let the flush run against a dead pump and leave
+	// brine-side salts to crystallize on the membrane surface.
+	p.Running = true
+	p.Stopped = false
 	return nil
 }

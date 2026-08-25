@@ -1,0 +1,15 @@
+{
+  "audit_seq": 2,
+  "event_000001": {
+    "id": "b880d296-91d8-460c-bccc-c776f81d0872",
+    "seq": 1,
+    "kind": "start",
+    "detail": "plant started"
+  },
+  "event_000002": {
+    "id": "0ed80c09-5d06-4fd6-8321-12ac50b0529c",
+    "seq": 2,
+    "kind": "shutdown",
+    "detail": "plant stopped"
+  }
+}
