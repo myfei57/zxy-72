@@ -5,6 +5,11 @@ import (
 )
 
 func (p *Plant) SelfTest() map[string]any {
+	// Bring feed flow up to the membrane minimum before starting so the
+	// high-pressure pump flow gate passes. Start withholds pressure if flow
+	// is below the minimum; delivering flow first exercises the real
+	// gate-rather than a stale nominal value-and lets the happy path run.
+	p.feed.SetFlow(80)
 	startErr := p.Start()
 	produceErr := p.Produce()
 

@@ -55,7 +55,7 @@ func NewPlant(storePath string) *Plant {
 		rack:       &filter.Rack{},
 		doser:      &chem.Doser{},
 		chemTank:   &chem.ChemicalTank{Level: 100},
-		membrane:   ro.NewMembrane(80, 50),
+		membrane:   ro.NewMembrane(0, 50),
 		permeate:   ro.NewPermeate(300),
 		array:      ro.NewArray(2),
 		output:     &ro.Output{},
@@ -81,6 +81,22 @@ func (p *Plant) Start() error {
 	p.intakePump.Start()
 	p.feed.StartFeed()
 	_ = p.doser.Start(p.feed)
+
+	// Apply the live feed flow to the membrane train before gating on it.
+	// The high-pressure pump must not build pressure until membrane feed flow
+	// meets the minimum: pressurizing against insufficient flow leaks the
+	// pressure vessel. The flow is whatever the feed ramp has delivered so far,
+	// never a nominal value, so the gate reflects real flow. If flow is not yet
+	// at the membrane minimum, return without building pressure; the operator
+	// may ramp feed and retry Start once flow arrives.
+	p.membrane.UpdateFlow(p.feed.Flow)
+	check := &ro.FlowCheck{}
+	check.Measure(p.membrane)
+	if !check.Ready(p.membrane) {
+		_ = p.recorder.Log("start", "membrane flow not ready, pressure build withheld")
+		return ro.ErrFlowLow
+	}
+
 	if err := p.hpPump.Ramp(p.membrane, 60); err != nil {
 		return err
 	}

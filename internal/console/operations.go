@@ -30,6 +30,11 @@ func (p *Plant) RunBackwashCheck() map[string]any {
 func (p *Plant) RunFeedRamp() map[string]any {
 	ramp := intake.FeedRamp{From: 0, To: 80}
 	flow := p.intakePump.RampFeed(ramp)
+	// Deliver the ramped flow to the feed path so the high-pressure pump flow
+	// gate measures real flow at start. Without this the gate would read a
+	// stale value and pressure could be built before flow arrives; retrying
+	// Start after ramping is the supported way to bring flow up.
+	p.feed.SetFlow(flow)
 	cleaned := p.intakePump.ScreenClean(p.screen, 30)
 	return map[string]any{"flow": flow, "screen_cleaned": cleaned}
 }
