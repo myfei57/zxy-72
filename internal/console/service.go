@@ -117,6 +117,10 @@ func (p *Plant) Shutdown() error {
 
 func (p *Plant) SwitchTank() error {
 	if err := p.tankSet.Handoff(p.hpPump); err != nil {
+		// Record the aborted switch so the operator can see in the audit
+		// trail that production continuity was at risk, then surface the
+		// failure to the API caller.
+		_ = p.recorder.Log("switch", "tank switch aborted: supply not continuous")
 		return err
 	}
 	return p.recorder.Log("switch", "product tank switched")
